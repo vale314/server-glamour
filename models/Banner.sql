@@ -5,6 +5,16 @@ CREATE TABLE BANNER (
     nameFile varchar(255),
     typeBanner varchar(255),
     queryText varchar(255),
+    pageBanner varchar(255),
+    componentBanner varchar(255),
+    orderBanner int,
     store boolean,
     primary key(AdId)
 );
+
+ALTER TABLE BANNER
+ADD pageBanner varchar(255);
+
+SET SQL_SAFE_UPDATES=0;
+UPDATE BANNER SET pageBanner = ("Women");
+SET SQL_SAFE_UPDATES=1;

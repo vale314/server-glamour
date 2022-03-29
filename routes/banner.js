@@ -11,9 +11,11 @@ const { check, validationResult } = require("express-validator");
 const connection = mysql.createPool(config.get("db"));
 
 router.get("", async (req, res) => {
+  const { pageBanner, componentBanner } = req.query;
+
   new Promise(function (resolve, reject) {
     connection.query(
-      "SELECT * FROM `BANNER` LIMIT 10",
+      `SELECT AdId AS id, title, nameFile, typeBanner AS type, queryText AS query, store FROM BANNER WHERE pageBanner = "${pageBanner}" AND componentBanner = "${componentBanner}" ORDER BY orderBanner ASC LIMIT 10`,
       function (err, results, fields) {
         if (err) {
           reject(err);
@@ -23,16 +25,10 @@ router.get("", async (req, res) => {
       }
     );
   })
-    .then((resul) => {
+    .then((result) => {
       return res.json({
         error: false,
-        ad: {
-          url: resul[0].nameFile,
-          title: resul[0].title,
-          query: resul[0].queryText,
-          store: resul[0].store,
-          type: resul[0].typeBanner,
-        },
+        result: result,
       });
     })
     .catch((err) => {
@@ -50,6 +46,9 @@ router.post(
     check("query", "Agregue una query válida").not().isEmpty(),
     check("store", "Agregue si es una tienda").not().isEmpty(),
     check("type", "Agregue un tipo válido").not().isEmpty(),
+    check("orderBanner", "Agregue un orden válido").not().isEmpty(),
+    check("componentBanner", "Agregue un componente válido").not().isEmpty(),
+    check("pageBanner", "Agregue un componente válido").not().isEmpty(),
   ],
   async (req, res) => {
     const errors = validationResult(req);
@@ -60,7 +59,16 @@ router.post(
         .json({ error: true, msg: "Campos Invalidos", errors: errors.array() });
     }
 
-    const { file, title, query, store, type } = req.body;
+    const {
+      file,
+      title,
+      query,
+      store,
+      type,
+      orderBanner,
+      componentBanner,
+      pageBanner,
+    } = req.body;
 
     var dir = "./public/img/banner";
 
@@ -93,6 +101,9 @@ router.post(
       queryText: query,
       typeBanner: type,
       store,
+      orderBanner,
+      componentBanner,
+      pageBanner,
     };
 
     new Promise(function (resolve, reject) {

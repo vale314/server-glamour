@@ -21,6 +21,7 @@
     "unique-filename": "^1.1.1"
   },
   "devDependencies": {
+    "ip": "^1.1.5",
     "nodemon": "^2.0.15"
   }
 }

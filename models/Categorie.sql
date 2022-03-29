@@ -1,0 +1,17 @@
+CREATE TABLE CATEGORIE (
+	  CategorieId int NOT NULL AUTO_INCREMENT,
+    nameCategorie varchar(255) UNIQUE,
+    pageCategorie varchar(255),
+    orderBanner int,
+    pathDirImg varchar(255),
+    nameFileImg varchar(255),
+    pathDirIcon varchar(255),
+    nameFileIcon varchar(255),
+    primary key(CategorieId)
+);
+
+ALTER TABLE CATEGORIE
+  ADD CONSTRAINT CATEGORIE UNIQUE(nameCategorie, pageCategorie);
+  
+ALTER TABLE CATEGORIE
+  DROP CONSTRAINT nameCategorie ;
