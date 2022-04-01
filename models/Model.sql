@@ -1,8 +1,16 @@
+/*Creacion 08*/
+
 CREATE TABLE MODEL (
 	ModelId int NOT NULL AUTO_INCREMENT,
     
-    pathDirImg varchar(255),
-    nameFileImg varchar(255),
+    firstName varchar(255),
+    username varchar(255) UNIQUE,
+    lastName varchar(255),
+    
+    email varchar(255),
+    
+    pathDir varchar(255),
+    nameFile varchar(255),
     
     height int,
     waist int,
@@ -14,3 +22,7 @@ CREATE TABLE MODEL (
     
     primary key(ModelId)
 );
+
+-- ALTER TABLE MODEL
+--   ADD UNIQUE (username);
+  

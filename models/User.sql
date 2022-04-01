@@ -1,3 +1,5 @@
+/*Creacion 04*/
+
 CREATE TABLE USERCLIENT (
     firstName varchar(255),
     username varchar(255),
@@ -6,10 +8,4 @@ CREATE TABLE USERCLIENT (
     pass varchar(255),
     primary key(email)
 );
-
-ALTER TABLE USERCLIENT
-ADD primary key(email);
-
-ALTER TABLE USERCLIENT
-  DROP COLUMN pageBanner;
   

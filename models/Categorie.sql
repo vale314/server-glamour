@@ -1,6 +1,8 @@
+/*Creacion 03*/
+
 CREATE TABLE CATEGORIE (
-	  CategorieId int NOT NULL AUTO_INCREMENT,
-    nameCategorie varchar(255) UNIQUE,
+	CategorieId int NOT NULL AUTO_INCREMENT,
+    nameCategorie varchar(255),
     pageCategorie varchar(255),
     orderBanner int,
     pathDirImg varchar(255),

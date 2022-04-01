@@ -1,9 +1,17 @@
+/*Creacion 13*/
 CREATE TABLE REVIEW (
 	ReviewId int NOT NULL AUTO_INCREMENT,    
+
+    /*
+     username varchar(255),
+     find username with fk
+    */
     
-	username varchar(255),
+    fkProduct_Review int,
+    -- FOREIGN KEY (fkProduct_Review) REFERENCES PRODUCT_REVIEW(Product_ReviewId),
+    
     numStars int,
-    dateReview date,
+    dateReview DATETIME DEFAULT NOW(),
     
     /*Find in MODEL PURCHASE*/
     color varchar(255),
@@ -24,3 +32,8 @@ CREATE TABLE REVIEW (
     
     primary key(ReviewId)
 );
+
+-- COMANDO 21
+
+ALTER TABLE REVIEW
+  ADD FOREIGN KEY (fkProduct_Review) REFERENCES PRODUCT_REVIEW(Product_ReviewId);

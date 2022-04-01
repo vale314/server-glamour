@@ -10,74 +10,16 @@ const { check, validationResult } = require("express-validator");
 
 const connection = mysql.createPool(config.get("db"));
 
+// @route     GET api/categorie/categories
+// @desc      Return all main categories e.g [MEN, WOMEN, HOME]
+// @access    Public
 router.get("/categories", async (req, res) => {
-    const { pageCategorie } = req.query;
-  
-    new Promise(function (resolve, reject) {
-      connection.query(
-        `SELECT DISTINCT pageCategorie AS categorie FROM CATEGORIE`,
-        function (err, results, fields) {
-          if (err) {
-              console.log(err)
-            reject(err);
-          } else {
-            resolve(results);
-          }
-        }
-      );
-    })
-      .then((result) => {
-        return res.json({
-          error: false,
-          result: result,
-        });
-      })
-      .catch((err) => {
-        if (err) {
-          return res.json({ error: true, msg: "Error al traer banner" });
-        }
-      });
-  });
-
-router.get("/categorie", async (req, res) => {
-    const { pageCategorie } = req.query;
-  
-    new Promise(function (resolve, reject) {
-      connection.query(
-        `SELECT DISTINCT nameCategorie AS categorie, nameCategorie AS query, nameFileImg AS nameFile, CategorieId AS id, pageCategorie FROM
-        CATEGORIE where pageCategorie = "${pageCategorie}"`,
-        function (err, results, fields) {
-          if (err) {
-              console.log(err)
-            reject(err);
-          } else {
-            resolve(results);
-          }
-        }
-      );
-    })
-      .then((result) => {
-        return res.json({
-          error: false,
-          result: result,
-        });
-      })
-      .catch((err) => {
-        if (err) {
-          return res.json({ error: true, msg: "Error al traer banner" });
-        }
-      });
-  });
-
-router.get("", async (req, res) => {
-  const { pageCategorie } = req.query;
-
   new Promise(function (resolve, reject) {
     connection.query(
-      `SELECT CategorieId AS id, nameCategorie AS categorie, pageCategorie, nameFileImg, nameFileIcon FROM CATEGORIE WHERE pageCategorie = "${pageCategorie}" ORDER BY orderBanner`,
+      `SELECT DISTINCT pageCategorie AS categorie FROM CATEGORIE`,
       function (err, results, fields) {
         if (err) {
-            console.log(err)
+          console.log(err);
           reject(err);
         } else {
           resolve(results);
@@ -98,6 +40,74 @@ router.get("", async (req, res) => {
     });
 });
 
+// @route     GET api/categorie/categorie
+// @desc      Return all secundary categories with mainCategori e.g send[MEN] recive [VAQUEROS, PANTALONES, ABRIGOS]
+// @access    Public
+router.get("/categorie", async (req, res) => {
+  const { pageCategorie } = req.query;
+
+  new Promise(function (resolve, reject) {
+    connection.query(
+      `SELECT DISTINCT nameCategorie AS categorie, nameCategorie AS query, nameFileImg AS nameFile, CategorieId AS id, pageCategorie FROM
+        CATEGORIE where pageCategorie = "${pageCategorie}"`,
+      function (err, results, fields) {
+        if (err) {
+          console.log(err);
+          reject(err);
+        } else {
+          resolve(results);
+        }
+      }
+    );
+  })
+    .then((result) => {
+      return res.json({
+        error: false,
+        result: result,
+      });
+    })
+    .catch((err) => {
+      if (err) {
+        return res.json({ error: true, msg: "Error al traer banner" });
+      }
+    });
+});
+
+// @route     GET api/categorie
+// @desc      NOT USED
+// @access    Public
+router.get("", async (req, res) => {
+  const { pageCategorie } = req.query;
+
+  new Promise(function (resolve, reject) {
+    connection.query(
+      `SELECT CategorieId AS id, nameCategorie AS categorie, pageCategorie, nameFileImg, nameFileIcon FROM CATEGORIE WHERE pageCategorie = "${pageCategorie}" ORDER BY orderBanner`,
+      function (err, results, fields) {
+        if (err) {
+          console.log(err);
+          reject(err);
+        } else {
+          resolve(results);
+        }
+      }
+    );
+  })
+    .then((result) => {
+      return res.json({
+        error: false,
+        result: result,
+      });
+    })
+    .catch((err) => {
+      if (err) {
+        return res.json({ error: true, msg: "Error al traer banner" });
+      }
+    });
+});
+
+// @route     POST api/categorie
+// @desc      Send register new categorie
+// @access    ADMIN
 router.post(
   "",
   [
@@ -105,7 +115,7 @@ router.post(
     check("pageCategorie", "Agregue una query válida").not().isEmpty(),
     check("fileImg", "Agregue un archivo válido").not().isEmpty(),
     check("fileIcon", "Agregue un archivo válido").not().isEmpty(),
-    check("orderBanner", "Agregue un archivo válido").not().isEmpty()
+    check("orderBanner", "Agregue un archivo válido").not().isEmpty(),
   ],
   async (req, res) => {
     const errors = validationResult(req);
@@ -116,13 +126,8 @@ router.post(
         .json({ error: true, msg: "Campos Invalidos", errors: errors.array() });
     }
 
-    const {
-        nameCategorie,
-        pageCategorie,
-        fileImg,
-        fileIcon,
-        orderBanner
-    } = req.body;
+    const { nameCategorie, pageCategorie, fileImg, fileIcon, orderBanner } =
+      req.body;
 
     var dir = "./public/img/categorie";
 
@@ -162,13 +167,13 @@ router.post(
     });
 
     const categorie = {
-        nameCategorie,
-        pageCategorie,
-        orderBanner,
-        nameFileImg: nameFile,
-        nameFileIcon: nameFile2,
-        pathDirImg: pathDir,
-        pathDirIcon: pathDir
+      nameCategorie,
+      pageCategorie,
+      orderBanner,
+      nameFileImg: nameFile,
+      nameFileIcon: nameFile2,
+      pathDirImg: pathDir,
+      pathDirIcon: pathDir,
     };
 
     new Promise(function (resolve, reject) {

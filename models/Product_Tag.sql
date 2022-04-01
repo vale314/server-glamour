@@ -1,11 +1,17 @@
+/*Creacion 11*/
 CREATE TABLE PRODUCT_TAG (
 	Product_TagId int NOT NULL AUTO_INCREMENT,
     
     fkProduct int,
-    FOREIGN KEY (fkProduct) REFERENCES PRODUCT(ProductId),
+    -- FOREIGN KEY (fkProduct) REFERENCES PRODUCT(ProductId),
     
     fkTag int,
-    FOREIGN KEY (fkTag) REFERENCES SIZE(TagId),
+    FOREIGN KEY (fkTag) REFERENCES TAG(TagId),
     
     primary key(Product_TagId)
 );
+
+-- COMANDO 19
+
+ALTER TABLE PRODUCT_TAG
+  ADD FOREIGN KEY (fkProduct)  REFERENCES PRODUCT(ProductId);

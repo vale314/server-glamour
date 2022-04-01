@@ -1,5 +1,7 @@
+/*Creacion 02*/
+
 CREATE TABLE BANNER (
-	AdId int NOT NULL AUTO_INCREMENT,
+	BannerId int NOT NULL AUTO_INCREMENT,
     title varchar(255),
 	pathDir varchar(255),
     nameFile varchar(255),

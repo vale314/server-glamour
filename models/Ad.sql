@@ -1,3 +1,5 @@
+/*Creacion 01*/
+
 CREATE TABLE AD (
 	AdId int NOT NULL AUTO_INCREMENT,
     title varchar(255),

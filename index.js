@@ -14,11 +14,16 @@ app.use(bodyParser.urlencoded({ limit: "50mb", extended: true }));
 
 app.use("/public", express.static(path.join(__dirname, "public")));
 
-app.use("/api/auth", require("./routes/auth"));
-app.use("/api/ad", require("./routes/ad"));
-app.use("/api/banner", require("./routes/banner"));
-app.use("/api/categorie", require("./routes/categorie"));
-app.use("/api/search", require("./routes/search"));
+app.use("/api/auth", require("./routes/auth")); //Global
+app.use("/api/ad", require("./routes/ad")); //Admin
+app.use("/api/banner", require("./routes/banner")); //Admin
+app.use("/api/categorie", require("./routes/categorie")); //User - Admin
+app.use("/api/search", require("./routes/search")); //User
+app.use("/api/size", require("./routes/size")); //User - Admin
+app.use("/api/tag", require("./routes/tag")); //User - Admin
+app.use("/api/model", require("./routes/model")); //User - Admin
+app.use("/api/product", require("./routes/product")); //User - Admin
+app.use("/api/auth-seller", require("./routes/auth-seller")); //User - Admin
 
 server.listen(port, ipAddress, () =>
   console.log(`Server started on ${ipAddress} port ${port}`)
