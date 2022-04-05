@@ -10,6 +10,30 @@ const { check, validationResult } = require("express-validator");
 
 const connection = mysql.createPool(config.get("db"));
 
+router.get("/all", async (req, res) => {
+  new Promise(function (resolve, reject) {
+    connection.query(`SELECT * FROM TAG`, function (err, results, fields) {
+      if (err) {
+        console.log(err);
+        reject(err);
+      } else {
+        resolve(results);
+      }
+    });
+  })
+    .then((result) => {
+      return res.json({
+        error: false,
+        result: result,
+      });
+    })
+    .catch((err) => {
+      if (err) {
+        return res.json({ error: true, msg: "Error al traer los datos" });
+      }
+    });
+});
+
 router.get("", async (req, res) => {
   const { TagId } = req.query;
   new Promise(function (resolve, reject) {

@@ -1,5 +1,3 @@
-const { endTransction } = require("./setAutocommit");
-
 function query(product_size, connection) {
   connection.query(
     "INSERT INTO PRODUCT_SIZE SET ?",

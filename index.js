@@ -24,6 +24,7 @@ app.use("/api/tag", require("./routes/tag")); //User - Admin
 app.use("/api/model", require("./routes/model")); //User - Admin
 app.use("/api/product", require("./routes/product")); //User - Admin
 app.use("/api/auth-seller", require("./routes/auth-seller")); //User - Admin
+app.use("/api/store", require("./routes/store")); //Seller - User
 
 server.listen(port, ipAddress, () =>
   console.log(`Server started on ${ipAddress} port ${port}`)

@@ -1,6 +1,8 @@
 /*Creacion 15*/
 CREATE TABLE PRODUCT (
 	ProductId int NOT NULL AUTO_INCREMENT,
+    dateCreation DATETIME DEFAULT NOW(),
+    
     title varchar(255),
     
     /*Main Image*/
@@ -19,10 +21,17 @@ CREATE TABLE PRODUCT (
     
     numStars int,
     
+    style varchar(50) NOT NULL DEFAULT ("casual"),
+    
+    material varchar(50) NOT NULL DEFAULT ("algodon"),
+    
     /* NumComments Count(Reviews) */
     
-    fkModel int,
+    fkModel int NOT NULL,
     FOREIGN KEY (fkModel) REFERENCES MODEL(ModelId),
+    
+    fkStore int NOT NULL,
+    FOREIGN KEY (fkStore) REFERENCES STORE(StoreId),
     
     /* NumReviews Count(Reviews) */
     
@@ -38,14 +47,25 @@ CREATE TABLE PRODUCT (
     -- fkProduct_Review int,
 --     FOREIGN KEY (fkProduct_Review) REFERENCES PRODUCT_REVIEW(Product_ReviewId),
     
-    fkCategorie int,
+    fkCategorie int NOT NULL,
     FOREIGN KEY (fkCategorie) REFERENCES CATEGORIE(CategorieId),
     
-    fkSeller varchar(255),
+    fkSeller varchar(255) NOT NULL,
     FOREIGN KEY (fkSeller) REFERENCES SELLERCLIENT(email),
 
     primary key(ProductId)
 );
+
+-- ALTER TABLE PRODUCT
+-- ADD material varchar(50) NOT NULL DEFAULT ("algodon");
+
+-- ALTER TABLE PRODUCT
+-- ADD dateCreation DATETIME NOT NULL DEFAULT NOW();
+
+-- ALTER TABLE PRODUCT MODIFY fkSeller varchar(255) NOT NULL;
+
+-- ALTER TABLE PRODUCT
+--  ADD FOREIGN KEY (fkStore) REFERENCES STORE(Storeid);
 
 -- ALTER TABLE PRODUCT
 -- 	DROP CONSTRAINT product_ibfk_2;

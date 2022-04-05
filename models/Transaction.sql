@@ -7,3 +7,5 @@ ORDER BY TYPE;
 show open tables where in_use>0;
 
 show processlist;
+
+show engine innodb status;

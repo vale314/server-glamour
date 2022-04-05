@@ -16,6 +16,8 @@ const {
 const saveSizeProductDB = require("../utils/saveSizeProductDB");
 
 const authSeller = require("../middleware/auth-seller");
+const saveTagProductDB = require("../utils/saveTagProductDB");
+const saveProductImgArrayDB = require("../utils/saveImgArrayDB");
 
 const connection = mysql.createPool(config.get("db"));
 
@@ -66,7 +68,23 @@ router.post(
   [check("size_array", "Agregue un tamaño válido").not().isEmpty()],
   [check("tag_array", "Agregue un tag válido").not().isEmpty()],
   [check("img_array", "Agregue un arreglo de imagenes válido").not().isEmpty()],
+  [check("fkStore", "Agregue una tienda válida").not().isEmpty()],
   [check("fkCategorie", "Agregue una categoria válida").not().isEmpty()],
+  [
+    check("style", "Agregue un estilo imagen válido").isIn([
+      "sexy",
+      "casual",
+      "formal",
+    ]),
+  ],
+  [
+    check("material", "Agregue un material imagen válido").isIn([
+      "algodon",
+      "polyester",
+      "algodon/polyester",
+      "ecologico",
+    ]),
+  ],
   async (req, res) => {
     const errors = validationResult(req);
     let connection = mysql.createPool(config.get("db"));
@@ -89,6 +107,9 @@ router.post(
       size_array,
       tag_array,
       img_array,
+      fkStore,
+      style,
+      material,
     } = req.body;
 
     // saveSizeProductDB(size_array);
@@ -119,6 +140,9 @@ router.post(
       fkModel,
       fkCategorie,
       fkSeller: id,
+      fkStore,
+      style,
+      material,
       ...resultSaveImg,
     };
 
@@ -143,6 +167,20 @@ router.post(
         endTransction(connection);
 
         saveSizeProductDB(size_array, insertId, connection);
+
+        saveTagProductDB(tag_array, insertId, connection);
+
+        const resultSaveProd = saveProductImgArrayDB(
+          img_array,
+          insertId,
+          connection
+        );
+
+        // // Si hay un error al guardar las imagenes
+        // if (resultSaveProd)
+        //   return res
+        //     .status(400)
+        //     .json({ error: true, msg: "No se puede registrar" });
 
         return res.status(200).json({});
       })
