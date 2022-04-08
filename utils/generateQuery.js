@@ -17,7 +17,7 @@ function addFilters(params, textQuery) {
 function addOffset(textQuery, offset) {
   let aux = "";
 
-  aux = `${textQuery} LIMIT ${offset * 10}, ${(offset + 1) * 10}`;
+  aux = `${textQuery} LIMIT ${offset * 8}, ${(offset + 1) * 8 - 1}`;
   return aux;
 }
 

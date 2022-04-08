@@ -5,10 +5,13 @@ const config = require("config");
 const mysql = require("mysql2");
 
 const { check, validationResult } = require("express-validator");
-const saveImg = require("../utils/saveImg");
+const setImg = require("../utils/setImg");
 const authSeller = require("../middleware/auth-seller");
 
 const connection = mysql.createPool(config.get("db"));
+
+const multer = require("multer");
+const upload = multer();
 
 router.get("/all", async (_, res) => {
   new Promise(function (resolve, reject) {
@@ -68,26 +71,45 @@ router.get("/", authSeller, async (req, res) => {
 
 router.post(
   "",
+  upload.single("photo"),
   authSeller,
-  [check("title", "Agregue un título de tienda válido").not().isEmpty()],
-  [check("lowPrice", "Agregue un precio bajo válido").not().isEmpty()],
-  [check("highPrice", "Agregue un alto bajo válido").not().isEmpty()],
-  [check("queryStore", "Agregue un store valido válido").not().isEmpty()],
-  [check("file", "Agregue una imagen válido").not().isEmpty()],
+  [
+    check("title", "Agregue un título de tienda válido").not().isEmpty(),
+    check("lowPrice", "Agregue un precio bajo válido").not().isEmpty(),
+    check("highPrice", "Agregue un alto bajo válido").not().isEmpty(),
+    check("queryStore", "Agregue un store valido válido").not().isEmpty(),
+  ],
 
   async (req, res) => {
     const errors = validationResult(req);
 
-    if (!errors.isEmpty()) {
-      return res
-        .status(400)
-        .json({ error: true, msg: "Campos Invalidos", errors: errors.array() });
+    let errorImg = [];
+
+    if (req.file == undefined) {
+      let aux = {
+        msg: "Agregue una imagen válida",
+        param: "photo",
+        location: "body",
+      };
+      errorImg.push(aux);
     }
 
-    const { title, lowPrice, highPrice, queryStore, file } = req.body;
+    if (!errors.isEmpty() || errorImg.length > 0) {
+      return res.status(400).json({
+        error: true,
+        msg: "Campos Invalidos",
+        errors: [...errors.array(), ...errorImg],
+      });
+    }
+
+    const { title, lowPrice, highPrice, queryStore } = req.body;
 
     //save store img
-    const resultSaveImg = await saveImg(file, "store", "store");
+    const resultSaveImg = await setImg.saveImgMulter(
+      req.file.buffer,
+      "store",
+      "store"
+    );
 
     if (resultSaveImg.err) {
       return res
@@ -123,6 +145,9 @@ router.post(
       })
       .catch((err) => {
         console.log(err);
+
+        setImg.removeImg(resultSaveImg.nameFile);
+
         return res
           .status(400)
           .json({ error: true, msg: "No se puede registrar" });

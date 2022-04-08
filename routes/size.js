@@ -3,9 +3,9 @@ const router = express();
 
 const config = require("config");
 const mysql = require("mysql2");
-const uniqueFilename = require("unique-filename");
-const fs = require("fs");
-const path = require("path");
+
+const authAdmin = require("../middleware/auth-admin");
+
 const { check, validationResult } = require("express-validator");
 
 const connection = mysql.createPool(config.get("db"));
@@ -39,6 +39,7 @@ router.get("", async (_, res) => {
 
 router.post(
   "",
+  authAdmin,
   [check("nameSize", "Agregue un título válido").not().isEmpty()],
   [check("orderBanner", "Agregue un título válido").not().isEmpty()],
   async (req, res) => {

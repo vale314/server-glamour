@@ -4,8 +4,11 @@ const router = express();
 const config = require("config");
 const mysql = require("mysql2");
 
+const multer = require("multer");
+const upload = multer();
+
 const { check, validationResult } = require("express-validator");
-const saveImg = require("../utils/saveImg");
+const setImg = require("../utils/setImg");
 const {
   desactivateCommit,
   rollbackTransction,
@@ -58,26 +61,25 @@ router.get("", async (req, res) => {
 router.post(
   "",
   authSeller,
-  [check("title", "Agregue un firstName válido").not().isEmpty()],
-  [check("file", "Agregue un titulo válido").not().isEmpty()],
-  [check("price", "Agregue un precio válido").not().isEmpty()],
-  [check("currency", "Agregue una moneda válida").not().isEmpty()],
-  [check("daysToDelivery", "Agregue un dia válido").not().isEmpty()],
-  [check("numStars", "Agregue un estrellas válidas").not().isEmpty()],
-  [check("fkModel", "Agregue un modelo válido").not().isEmpty()],
-  [check("size_array", "Agregue un tamaño válido").not().isEmpty()],
-  [check("tag_array", "Agregue un tag válido").not().isEmpty()],
-  [check("img_array", "Agregue un arreglo de imagenes válido").not().isEmpty()],
-  [check("fkStore", "Agregue una tienda válida").not().isEmpty()],
-  [check("fkCategorie", "Agregue una categoria válida").not().isEmpty()],
+  upload.array("photos", 10),
   [
+    check("title", "Agregue un firstName válido").not().isEmpty(),
+    check("price", "Agregue un precio válido").not().isEmpty(),
+    check("currency", "Agregue una moneda válida").not().isEmpty(),
+    check("daysToDelivery", "Agregue un dia válido").not().isEmpty(),
+    check("numStars", "Agregue un estrellas válidas").not().isEmpty(),
+    check("fkModel", "Agregue un modelo válido").not().isEmpty(),
+    check("size_array", "Agregue un tamaño válido").not().isEmpty(),
+    check("tag_array", "Agregue un tag válido").not().isEmpty(),
+    check("fkStore", "Agregue una tienda válida").not().isEmpty().isNumeric(),
+    check("fkCategorie", "Agregue una categoria válida").not().isEmpty(),
+
     check("style", "Agregue un estilo imagen válido").isIn([
       "sexy",
       "casual",
       "formal",
     ]),
-  ],
-  [
+
     check("material", "Agregue un material imagen válido").isIn([
       "algodon",
       "polyester",
@@ -85,19 +87,33 @@ router.post(
       "ecologico",
     ]),
   ],
+
   async (req, res) => {
     const errors = validationResult(req);
-    let connection = mysql.createPool(config.get("db"));
 
-    if (!errors.isEmpty()) {
-      return res
-        .status(400)
-        .json({ error: true, msg: "Campos Invalidos", errors: errors.array() });
+    let errorImg = [];
+
+    if (!Array.isArray(req.files) || req.files.length < 2) {
+      let aux = {
+        msg: "Agregue unas imagenes válidas",
+        param: "photos",
+        location: "body",
+      };
+      errorImg.push(aux);
     }
+
+    if (!errors.isEmpty() || errorImg.length > 8) {
+      return res.status(400).json({
+        error: true,
+        msg: "Campos Invalidos",
+        errors: [...errors.array(), ...errorImg],
+      });
+    }
+
+    let connection = mysql.createPool(config.get("db"));
 
     const {
       title,
-      file,
       price,
       currency,
       daysToDelivery,
@@ -106,22 +122,23 @@ router.post(
       fkCategorie,
       size_array,
       tag_array,
-      img_array,
       fkStore,
       style,
       material,
     } = req.body;
 
-    // saveSizeProductDB(size_array);
-
     const resuldesac = await startTransction(connection);
+
     if (resuldesac.err)
       return res
         .status(400)
         .json({ error: true, msg: "No se puede registrar" });
 
-    //save main img
-    const resultSaveImg = await saveImg(file, "product", "product");
+    const resultSaveImg = await setImg.saveImgMulter(
+      req.files[0].buffer,
+      "product",
+      "product"
+    );
 
     if (resultSaveImg.err) {
       return res
@@ -165,13 +182,15 @@ router.post(
         const { insertId } = results;
 
         endTransction(connection);
+        const sz_array = JSON.parse(size_array);
+        const tg_array = JSON.parse(tag_array);
 
-        saveSizeProductDB(size_array, insertId, connection);
+        saveSizeProductDB(sz_array, insertId, connection);
 
-        saveTagProductDB(tag_array, insertId, connection);
+        saveTagProductDB(tg_array, insertId, connection);
 
         const resultSaveProd = saveProductImgArrayDB(
-          img_array,
+          req.files.slice(1),
           insertId,
           connection
         );
@@ -188,6 +207,8 @@ router.post(
       //Catch error saveProduct
       .catch(async (err) => {
         rollbackTransction(connection);
+
+        setImg.removeImg(resultSaveImg.nameFile);
 
         console.log(err);
         return res

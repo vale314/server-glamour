@@ -3,7 +3,7 @@ const config = require("config");
 
 module.exports = function (req, res, next) {
   // Get token from header
-  const token = req.header("tokenUser");
+  const token = req.header("tokenSeller");
 
   // Check if not token
   if (!token) {

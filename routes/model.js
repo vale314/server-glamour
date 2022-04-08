@@ -4,8 +4,13 @@ const router = express();
 const config = require("config");
 const mysql = require("mysql2");
 
+const multer = require("multer");
+const upload = multer();
+
 const { check, validationResult } = require("express-validator");
-const saveImg = require("../utils/saveImg");
+const setImg = require("../utils/setImg");
+
+const authAdmin = require("../middleware/auth-admin");
 
 const connection = mysql.createPool(config.get("db"));
 
@@ -73,11 +78,12 @@ router.get("", async (req, res) => {
 // @access    Admin
 router.post(
   "",
+  authAdmin,
+  upload.single("photo"),
   [check("firstName", "Agregue un firstName válido").not().isEmpty()],
   [check("username", "Agregue un username válido").not().isEmpty()],
   [check("lastName", "Agregue un lastName válido").not().isEmpty()],
   [check("email", "Agregue un email válido").not().isEmpty()],
-  [check("fileImg", "Agregue un imagen válido").not().isEmpty()],
   [check("height", "Agregue un height válido").not().isEmpty()],
   [check("waist", "Agregue un waist válido").not().isEmpty()],
   [check("bust", "Agregue un bust válido").not().isEmpty()],
@@ -86,10 +92,23 @@ router.post(
   async (req, res) => {
     const errors = validationResult(req);
 
-    if (!errors.isEmpty()) {
-      return res
-        .status(400)
-        .json({ error: true, msg: "Campos Invalidos", errors: errors.array() });
+    let errorImg = [];
+
+    if (req.file == undefined) {
+      let aux = {
+        msg: "Agregue una imagen válida",
+        param: "photo",
+        location: "body",
+      };
+      errorImg.push(aux);
+    }
+
+    if (!errors.isEmpty() || errorImg.length > 0) {
+      return res.status(400).json({
+        error: true,
+        msg: "Campos Invalidos",
+        errors: [...errors.array(), ...errorImg],
+      });
     }
 
     const {
@@ -97,7 +116,6 @@ router.post(
       username,
       lastName,
       email,
-      fileImg,
       height,
       waist,
       bust,
@@ -105,50 +123,56 @@ router.post(
       fkSize,
     } = req.body;
 
-    saveImg(fileImg, "model", "model")
-      .then((resSaveImg) => {
-        const model = {
-          firstName,
-          username,
-          lastName,
-          email,
-          height,
-          waist,
-          bust,
-          hips,
-          fkSize,
-          ...resSaveImg,
-        };
+    const resultSaveImg = await setImg.saveImgMulter(
+      req.file.buffer,
+      "model",
+      "model"
+    );
 
-        new Promise(function (resolve, reject) {
-          connection.query(
-            "INSERT INTO MODEL SET ?",
-            model,
-            function (err, results, fields) {
-              if (err) {
-                reject(err);
-              } else {
-                resolve();
-              }
-            }
-          );
-        })
+    if (resultSaveImg.err) {
+      console.log(err);
+      return res
+        .status(400)
+        .json({ error: true, msg: "No se puede registrar" });
+    }
 
-          .then(() => {
-            return res.status(200).json({});
-          })
+    const model = {
+      firstName,
+      username,
+      lastName,
+      email,
+      height,
+      waist,
+      bust,
+      hips,
+      fkSize,
+      ...resultSaveImg,
+    };
 
-          //Catch error saveModel
-          .catch((err) => {
-            console.log(err);
-            return res
-              .status(400)
-              .json({ error: true, msg: "No se puede registrar" });
-          });
+    new Promise(function (resolve, reject) {
+      connection.query(
+        "INSERT INTO MODEL SET ?",
+        model,
+        function (err, results, fields) {
+          if (err) {
+            reject(err);
+          } else {
+            resolve();
+          }
+        }
+      );
+    })
+
+      .then(() => {
+        return res.status(200).json({});
       })
-      //Catch error SaveImg
+
+      //Catch error saveModel
       .catch((err) => {
         console.log(err);
+
+        setImg.removeImg(resultSaveImg.nameFile);
+
         return res
           .status(400)
           .json({ error: true, msg: "No se puede registrar" });

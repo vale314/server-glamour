@@ -1,4 +1,4 @@
-const saveImg = require("./saveImg");
+const setImg = require("../utils/setImg");
 
 function queryProductImgArray(product, connection) {
   return new Promise(function (resolve, reject) {
@@ -34,9 +34,8 @@ function queryImgArray(product, connection) {
 
 function saveProductImgArrayDB(img_array, fkProduct, connection) {
   img_array.map(async (file) => {
-    //save main img
-    const resultSaveImg = await saveImg(
-      file,
+    const resultSaveImg = await setImg.saveImgMulter(
+      file.buffer,
       `product-array/product-${fkProduct}`,
       "product"
     );

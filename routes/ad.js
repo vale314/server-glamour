@@ -3,11 +3,13 @@ const router = express();
 
 const config = require("config");
 const mysql = require("mysql2");
-const uniqueFilename = require("unique-filename");
-const concat = require("concat-stream");
-const fs = require("fs");
-const path = require("path");
+const setImg = require("../utils/setImg");
+
+const multer = require("multer");
+const upload = multer();
+
 const { check, validationResult } = require("express-validator");
+const authAdmin = require("../middleware/auth-admin");
 
 const connection = mysql.createPool(config.get("db"));
 
@@ -42,28 +44,11 @@ router.get("", async (req, res) => {
     });
 });
 
-router.post("/pipe", async (req, res) => {
-  const chunks = [];
-
-  req.on("data", (chunk) => {
-    chunks.push(chunk);
-  });
-
-  req.on("end", () => {
-    const data = Buffer.concat(chunks);
-    const buffer = Buffer.from(data, "ascii");
-
-    // console.log("Data: ", );
-    var imgBase64 = buffer.toString("ascii");
-    fs.writeFileSync("f6OJd7J.jpg", imgBase64, "binary");
-    // fs.createWriteStream("request.jpg");
-  });
-});
-
 router.post(
   "",
+  authAdmin,
+  upload.single("photo"),
   [
-    check("file", "Agregue un archivo válido").not().isEmpty(),
     check("title", "Agregue un título válido").not().isEmpty(),
     check("query", "Agregue una query válida").not().isEmpty(),
     check("store", "Agregue si es una tienda").not().isEmpty(),
@@ -71,44 +56,44 @@ router.post(
   async (req, res) => {
     const errors = validationResult(req);
 
-    if (!errors.isEmpty()) {
+    let errorImg = [];
+
+    if (req.file == undefined) {
+      let aux = {
+        msg: "Agregue una imagen válida",
+        param: "photo",
+        location: "body",
+      };
+      errorImg.push(aux);
+    }
+
+    if (!errors.isEmpty() || errorImg.length > 0) {
+      return res.status(400).json({
+        error: true,
+        msg: "Campos Invalidos",
+        errors: [...errors.array(), ...errorImg],
+      });
+    }
+
+    const { title, query, store } = req.body;
+
+    const resultSaveImg = await setImg.saveImgMulter(
+      req.file.buffer,
+      "ad",
+      "ad"
+    );
+
+    if (resultSaveImg.err) {
       return res
         .status(400)
-        .json({ error: true, msg: "Campos Invalidos", errors: errors.array() });
+        .json({ error: true, msg: "No se puede registrar" });
     }
-
-    const { file, title, query, store } = req.body;
-
-    var dir = "./public/img/ad";
-
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, { recursive: true });
-    }
-
-    var path1 = path.dirname(__dirname);
-    var pathDir = "/public/img/ad";
-    var nameFile = uniqueFilename(pathDir, "ad") + ".jpg";
-
-    var data = file.replace(/^data:image\/\w+;base64,/, "");
-
-    var buf = Buffer.from(data, "base64");
-
-    fs.writeFile(path1 + nameFile, buf, "binary", function (err) {
-      if (err) {
-        console.log("Error File Add: " + err);
-
-        return res
-          .status(400)
-          .json({ error: true, msg: "No se puede registrar" });
-      }
-    });
 
     const ad = {
       title: title,
-      nameFile,
-      pathDir,
       queryText: query,
       store,
+      ...resultSaveImg,
     };
 
     new Promise(function (resolve, reject) {
@@ -129,6 +114,9 @@ router.post(
       })
       .catch((err) => {
         console.log(err);
+
+        setImg.removeImg(resultSaveImg.nameFile);
+
         return res
           .status(400)
           .json({ error: true, msg: "No se puede registrar" });

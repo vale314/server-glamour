@@ -9,8 +9,8 @@ const ipAddress = ip.address();
 
 const server = require("http").createServer(app);
 
-app.use(bodyParser.json({ limit: "50mb" }));
 app.use(bodyParser.urlencoded({ limit: "50mb", extended: true }));
+app.use(bodyParser.json({ limit: "50mb" }));
 
 app.use("/public", express.static(path.join(__dirname, "public")));
 
@@ -25,6 +25,8 @@ app.use("/api/model", require("./routes/model")); //User - Admin
 app.use("/api/product", require("./routes/product")); //User - Admin
 app.use("/api/auth-seller", require("./routes/auth-seller")); //User - Admin
 app.use("/api/store", require("./routes/store")); //Seller - User
+app.use("/api/auth-admin", require("./routes/auth-admin")); //Seller - User
+app.use("/api/example", require("./routes/example")); //Seller - User
 
 server.listen(port, ipAddress, () =>
   console.log(`Server started on ${ipAddress} port ${port}`)
