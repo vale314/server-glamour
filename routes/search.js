@@ -3,10 +3,7 @@ const router = express();
 
 const config = require("config");
 const mysql = require("mysql2");
-const uniqueFilename = require("unique-filename");
-const fs = require("fs");
-const path = require("path");
-const { check, validationResult } = require("express-validator");
+
 const findStore = require("../utils/findStore");
 const findCategorie = require("../utils/findCategorie");
 const generateQuery = require("../utils/generateQuery");
@@ -14,15 +11,7 @@ const generateQuery = require("../utils/generateQuery");
 const connection = mysql.createPool(config.get("db"));
 
 router.get("", async (req, res) => {
-  const {
-    offset,
-    store,
-    query,
-    queryOrder,
-    pageCategorie,
-    queryStyle,
-    queryMaterial,
-  } = req.query;
+  const { offset, store, query, queryOrder, pageCategorie, queryStyle, queryMaterial, fkCategorie } = req.query;
 
   let textQuery = "";
 
@@ -58,16 +47,18 @@ router.get("", async (req, res) => {
     const { CategorieId } = resultCategorie;
 
     textQuery = `WHERE fkCategorie="${CategorieId}"`;
+  } else if (fkCategorie) {
+    textQuery = `WHERE fkCategorie="${fkCategorie}"`;
   } else if (query) {
     textQuery = `WHERE title LIKE "%${query}%"`;
   }
 
   textQuery = generateQuery.addFilters(
-    { queryStyle, queryMaterial },
+    { queryStyle: queryStyle ? queryStyle : "all", queryMaterial: queryMaterial ? queryMaterial : "all" },
     textQuery
   );
 
-  textQuery = generateQuery.addOffset(textQuery, parseInt(offset));
+  textQuery = generateQuery.addOffset(textQuery, parseInt(offset ? offset : 0));
 
   // console.log(textQuery);
 
@@ -79,18 +70,29 @@ router.get("", async (req, res) => {
           console.log(err);
           reject(err);
         } else {
-          // console.log(
-          //   `SELECT ProductId AS id, nameFile, price, fkStore AS idStore FROM PRODUCT ${textQuery}`
-          // );
           resolve(results);
         }
       }
     );
   })
-    .then((result) => {
+    .then(async (result) => {
+      const nameHost = req.headers.host;
+      const nameProtocol = req.protocol;
+
+      ansSearch = await Promise.all(
+        result.map((ans) => {
+          const res = {
+            ...ans,
+            img: nameProtocol + "://" + nameHost + ans.nameFile,
+          };
+
+          return res;
+        })
+      );
+
       return res.json({
         error: false,
-        result: result,
+        result: ansSearch,
       });
     })
     .catch((err) => {

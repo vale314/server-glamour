@@ -5,6 +5,8 @@ CREATE TABLE SELLERCLIENT (
     lastName varchar(255),
     email varchar(255),
     pass varchar(255),
+    phone varchar(15),
+    activeItem boolean default(1),
     primary key(email)
 );
 

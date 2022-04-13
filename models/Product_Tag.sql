@@ -3,6 +3,8 @@ CREATE TABLE PRODUCT_TAG (
 	Product_TagId int NOT NULL AUTO_INCREMENT,
     
     fkProduct int,
+    
+    activeItem boolean default(1),
     -- FOREIGN KEY (fkProduct) REFERENCES PRODUCT(ProductId),
     
     fkTag int,

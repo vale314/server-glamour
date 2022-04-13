@@ -4,6 +4,8 @@ CREATE TABLE PURCHASE (
     datePurchase DATETIME DEFAULT NOW(),
     IsFinish bool default(0),
     
+    activeItem boolean default(1),
+    
     fkProduct int,
     FOREIGN KEY (fkProduct) REFERENCES PRODUCT(ProductId),
     

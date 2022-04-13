@@ -8,6 +8,7 @@ CREATE TABLE PRODUCT_SIZE (
     
     fkSize int,
     FOREIGN KEY (fkSize) REFERENCES SIZE(SizeId),
+    activeItem boolean default(1),
     
     primary key(Product_SizeId)
 );

@@ -25,6 +25,8 @@ CREATE TABLE PRODUCT (
     
     material varchar(50) NOT NULL DEFAULT ("algodon"),
     
+    activeItem boolean default(1),
+    
     /* NumComments Count(Reviews) */
     
     fkModel int NOT NULL,

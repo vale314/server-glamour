@@ -21,9 +21,17 @@ const saveSizeProductDB = require("../utils/saveSizeProductDB");
 const authSeller = require("../middleware/auth-seller");
 const saveTagProductDB = require("../utils/saveTagProductDB");
 const saveProductImgArrayDB = require("../utils/saveImgArrayDB");
+const { findSizes_ProductArray } = require("../utils/findSizes");
+const { findTags_ProductArray } = require("../utils/findTags");
+const { findImgArray_Array } = require("../utils/findImgArray");
+const { findModel_Json } = require("../utils/findModel");
+const { returnBanner_Json } = require("../utils/returnBanner");
+const { findSeller_Json } = require("../utils/findSeller");
+const { findReview_Array, countReviews } = require("../utils/findReview");
 
 const connection = mysql.createPool(config.get("db"));
 
+// `SELECT PRODUCT.ProductId AS id, title, PRODUCT.nameFile, PRODUCT.price, PRODUCT.currency, PRODUCT.daysToDelivery, PRODUCT.numStars, MODEL.ModelId AS id, MODEL.nameFile, MODEL.height, MODEL.waist, MODEL.bust, MODEL.hips FROM PRODUCT INNER JOIN MODEL ON PRODUCT.fkModel=MODEL.ModelId WHERE ProductId="${ProductId}"`,
 // @route     GET api/product
 // @desc      Return Product
 // @access    Public
@@ -31,21 +39,48 @@ router.get("", async (req, res) => {
   const { ProductId } = req.query;
   new Promise(function (resolve, reject) {
     connection.query(
-      `SELECT * FROM PRODUCT WHERE ProductId = "${ProductId}"`,
+      `SELECT ProductId AS id, title, nameFile, price, currency, daysToDelivery, numStars, fkModel, fkSeller, fkCategorie FROM PRODUCT WHERE ProductId="${ProductId}"`,
       function (err, results, fields) {
         if (err) {
           console.log(err);
           reject(err);
         } else {
-          resolve(results);
+          resolve(results.length > 0 ? results[0] : []);
         }
       }
     );
   })
-    .then((result) => {
+    .then(async (result) => {
+      if (result.length < 1) return res.json({ error: false, result: [] });
+
+      const nameHost = req.headers.host;
+
+      const resultSizes = await findSizes_ProductArray(ProductId, connection);
+      const resultTag = await findTags_ProductArray(ProductId, connection);
+      const resultImgArray = await findImgArray_Array(ProductId, connection, req);
+      const resultModel = await findModel_Json(result.fkModel, connection, req);
+      const resultBanner = await returnBanner_Json(result.fkCategorie, connection, req);
+      const resultSeller = await findSeller_Json(result.fkSeller, connection);
+      const resultReview = await findReview_Array(ProductId, connection, req);
+      const resultCountReview = await countReviews(ProductId, connection);
+
+      const ans = {
+        ...result,
+        ...resultSeller,
+        numComments: resultCountReview.results,
+        numReviews: resultCountReview.results,
+        img: nameHost + result.nameFile,
+        sizes: resultSizes,
+        tags: resultTag,
+        imgArray: resultImgArray,
+        model: { ...resultModel },
+        banner: { ...resultBanner },
+        reviews: [...resultReview],
+      };
+
       return res.json({
         error: false,
-        result: result,
+        result: [ans],
       });
     })
     .catch((err) => {
@@ -74,11 +109,7 @@ router.post(
     check("fkStore", "Agregue una tienda válida").not().isEmpty().isNumeric(),
     check("fkCategorie", "Agregue una categoria válida").not().isEmpty(),
 
-    check("style", "Agregue un estilo imagen válido").isIn([
-      "sexy",
-      "casual",
-      "formal",
-    ]),
+    check("style", "Agregue un estilo imagen válido").isIn(["sexy", "casual", "formal"]),
 
     check("material", "Agregue un material imagen válido").isIn([
       "algodon",
@@ -129,21 +160,12 @@ router.post(
 
     const resuldesac = await startTransction(connection);
 
-    if (resuldesac.err)
-      return res
-        .status(400)
-        .json({ error: true, msg: "No se puede registrar" });
+    if (resuldesac.err) return res.status(400).json({ error: true, msg: "No se puede registrar" });
 
-    const resultSaveImg = await setImg.saveImgMulter(
-      req.files[0].buffer,
-      "product",
-      "product"
-    );
+    const resultSaveImg = await setImg.saveImgMulter(req.files[0].buffer, "product", "product");
 
     if (resultSaveImg.err) {
-      return res
-        .status(400)
-        .json({ error: true, msg: "No se puede registrar" });
+      return res.status(400).json({ error: true, msg: "No se puede registrar" });
     }
 
     //preparar objeto a guardar
@@ -164,17 +186,13 @@ router.post(
     };
 
     new Promise(function (resolve, reject) {
-      connection.query(
-        "INSERT INTO PRODUCT SET ?",
-        product,
-        function (err, results, fields) {
-          if (err) {
-            reject(err);
-          } else {
-            resolve(results);
-          }
+      connection.query("INSERT INTO PRODUCT SET ?", product, function (err, results, fields) {
+        if (err) {
+          reject(err);
+        } else {
+          resolve(results);
         }
-      );
+      });
     })
 
       //Save product
@@ -189,17 +207,7 @@ router.post(
 
         saveTagProductDB(tg_array, insertId, connection);
 
-        const resultSaveProd = saveProductImgArrayDB(
-          req.files.slice(1),
-          insertId,
-          connection
-        );
-
-        // // Si hay un error al guardar las imagenes
-        // if (resultSaveProd)
-        //   return res
-        //     .status(400)
-        //     .json({ error: true, msg: "No se puede registrar" });
+        saveProductImgArrayDB(req.files.slice(1), insertId, connection);
 
         return res.status(200).json({});
       })
@@ -211,9 +219,7 @@ router.post(
         setImg.removeImg(resultSaveImg.nameFile);
 
         console.log(err);
-        return res
-          .status(400)
-          .json({ error: true, msg: "No se puede registrar" });
+        return res.status(400).json({ error: true, msg: "No se puede registrar" });
       });
   }
 );

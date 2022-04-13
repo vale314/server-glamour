@@ -9,6 +9,7 @@ CREATE TABLE CATEGORIE (
     nameFileImg varchar(255),
     pathDirIcon varchar(255),
     nameFileIcon varchar(255),
+    activeItem boolean default(1),
     primary key(CategorieId)
 );
 
@@ -17,3 +18,6 @@ ALTER TABLE CATEGORIE
   
 ALTER TABLE CATEGORIE
   DROP CONSTRAINT nameCategorie ;
+
+  
+  

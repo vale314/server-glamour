@@ -17,6 +17,7 @@ CREATE TABLE STORE (
     store bool default(1),
     
     queryStore varchar(300) unique,
+    activeItem boolean default(1),
     
     fkSeller varchar(255),
     FOREIGN KEY (fkSeller) REFERENCES SELLERCLIENT(email),

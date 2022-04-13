@@ -2,22 +2,16 @@
 CREATE TABLE REVIEW (
 	ReviewId int NOT NULL AUTO_INCREMENT,    
 
-    /*
-     username varchar(255),
-     find username with fk
-    */
-    
-    fkProduct_Review int,
-    -- FOREIGN KEY (fkProduct_Review) REFERENCES PRODUCT_REVIEW(Product_ReviewId),
-    
     numStars int,
     dateReview DATETIME DEFAULT NOW(),
     
-    /*Find in MODEL PURCHASE*/
     color varchar(255),
 	size varchar(255),
     
     reviewText varchar(500),
+    
+    fkProduct int,
+    fkUser varchar(255),
     
     trueSize bool,
     waist int,
@@ -25,15 +19,32 @@ CREATE TABLE REVIEW (
     hips int,
     weight int,
     height int,
-    uofl varchar(255),
-    uofm varchar(255),
+    uofl varchar(255) DEFAULT("cm"),
+    uofm varchar(255) DEFAULT("kg"),
     
     helpful int default(0),
+    activeItem boolean default(1),
+    
+    -- FOREIGN KEY (fkProduct) REFERENCES PRODUCT(ProductId),
+	-- FOREIGN KEY (fkUser) REFERENCES USERCLIENT(email),
     
     primary key(ReviewId)
 );
 
--- COMANDO 21
+-- AFTER CREATE TABLE 
+ALTER TABLE REVIEW
+  ADD CONSTRAINT USERPRODUCT UNIQUE(fkUser, fkProduct);
+  
 
+-- COMANDO 22
+ALTER TABLE REVIEW
+ADD FOREIGN KEY (fkProduct) REFERENCES PRODUCT(ProductId);
+
+-- COMANDO 23
+ALTER TABLE REVIEW
+ADD FOREIGN KEY (fkUser) REFERENCES USERCLIENT(email);
+
+
+-- COMANDO 21
 ALTER TABLE REVIEW
   ADD FOREIGN KEY (fkProduct_Review) REFERENCES PRODUCT_REVIEW(Product_ReviewId);

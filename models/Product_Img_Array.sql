@@ -4,6 +4,7 @@ CREATE TABLE PRODUCT_IMG_ARRAY (
     
     fkProduct int,
     -- FOREIGN KEY (fkProduct) REFERENCES PRODUCT(ProductId),
+    activeItem boolean default(1),
     
     fkImg_Array int,
     FOREIGN KEY (fkImg_Array) REFERENCES IMG_ARRAY(Img_ArrayId),

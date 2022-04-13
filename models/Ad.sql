@@ -7,6 +7,7 @@ CREATE TABLE AD (
     queryText varchar(255),
     nameFile varchar(255),
     store boolean,
+    activeItem boolean default(1),
     primary key(AdId)
 );
 

@@ -19,6 +19,7 @@ CREATE TABLE MODEL (
     
     fkSize int,
     FOREIGN KEY (fkSize) REFERENCES SIZE(SizeId),
+    activeItem boolean default(1),
     
     primary key(ModelId)
 );

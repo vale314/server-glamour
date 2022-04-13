@@ -11,6 +11,7 @@ CREATE TABLE BANNER (
     componentBanner varchar(255),
     orderBanner int,
     store boolean,
+    activeItem boolean default(1),
     primary key(AdId)
 );
 
