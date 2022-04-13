@@ -15,9 +15,7 @@ CREATE TABLE BANNER (
     primary key(AdId)
 );
 
-ALTER TABLE BANNER
-ADD pageBanner varchar(255);
 
-SET SQL_SAFE_UPDATES=0;
-UPDATE BANNER SET pageBanner = ("Women");
-SET SQL_SAFE_UPDATES=1;
+-- SET SQL_SAFE_UPDATES=0;
+-- UPDATE BANNER SET pageBanner = ("Women");
+-- SET SQL_SAFE_UPDATES=1;

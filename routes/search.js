@@ -50,13 +50,14 @@ router.get("", async (req, res) => {
   } else if (fkCategorie) {
     textQuery = `WHERE fkCategorie="${fkCategorie}"`;
   } else if (query) {
-    textQuery = `WHERE title LIKE "%${query}%"`;
+    textQuery = `WHERE title LIKE "%${query}%" OR brand LIKE "%${query}%"`;
   }
 
   textQuery = generateQuery.addFilters(
     { queryStyle: queryStyle ? queryStyle : "all", queryMaterial: queryMaterial ? queryMaterial : "all" },
     textQuery
   );
+  console.log(textQuery);
 
   textQuery = generateQuery.addOffset(textQuery, parseInt(offset ? offset : 0));
 

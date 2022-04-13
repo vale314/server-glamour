@@ -29,5 +29,6 @@ app.use("/api/auth-admin", require("./routes/auth-admin")); //Seller - User
 app.use("/api/example", require("./routes/example")); //Seller - User
 app.use("/api/purchase", require("./routes/purchase")); //Seller - User
 app.use("/api/review", require("./routes/review")); //Seller - User
+app.use("/api/brand", require("./routes/brand")); //Admin - User
 
 server.listen(port, ipAddress, () => console.log(`Server started on ${ipAddress} port ${port}`));

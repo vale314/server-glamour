@@ -27,6 +27,8 @@ CREATE TABLE PRODUCT (
     
     activeItem boolean default(1),
     
+    brand varchar(255) not null,
+    
     /* NumComments Count(Reviews) */
     
     fkModel int NOT NULL,
@@ -57,6 +59,12 @@ CREATE TABLE PRODUCT (
 
     primary key(ProductId)
 );
+
+-- AFTER CREATE BRAND
+-- SET FOREIGN_KEY_CHECKS=0;
+-- ALTER TABLE PRODUCT
+--  ADD FOREIGN KEY (brand) REFERENCES BRAND(title);
+
 
 -- ALTER TABLE PRODUCT
 -- ADD material varchar(50) NOT NULL DEFAULT ("algodon");
