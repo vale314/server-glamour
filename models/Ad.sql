@@ -10,6 +10,3 @@ CREATE TABLE AD (
     activeItem boolean default(1),
     primary key(AdId)
 );
-
-ALTER TABLE AD
-ADD nameFile varchar(255);

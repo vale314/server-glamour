@@ -19,7 +19,7 @@ router.get("", async (req, res) => {
 
   new Promise(function (resolve, reject) {
     connection.query(
-      `SELECT AdId AS id, title, nameFile, typeBanner AS type, queryText AS query, store FROM BANNER WHERE pageBanner = "${pageBanner}" AND componentBanner = "${componentBanner}" ORDER BY orderBanner ASC LIMIT 10`,
+      `SELECT BannerId AS id, title, nameFile, typeBanner AS type, queryText AS query, store FROM BANNER WHERE pageBanner = "${pageBanner}" AND componentBanner = "${componentBanner}" ORDER BY orderBanner ASC LIMIT 10`,
       function (err, results, fields) {
         if (err) {
           reject(err);
@@ -77,26 +77,12 @@ router.post(
       });
     }
 
-    const {
-      title,
-      query,
-      store,
-      type,
-      orderBanner,
-      componentBanner,
-      pageBanner,
-    } = req.body;
+    const { title, query, store, type, orderBanner, componentBanner, pageBanner } = req.body;
 
-    const resultSaveImg = await setImg.saveImgMulter(
-      req.file.buffer,
-      "banner",
-      "banner"
-    );
+    const resultSaveImg = await setImg.saveImgMulter(req.file.buffer, "banner", "banner");
 
     if (resultSaveImg.err) {
-      return res
-        .status(400)
-        .json({ error: true, msg: "No se puede registrar" });
+      return res.status(400).json({ error: true, msg: "No se puede registrar" });
     }
 
     const banner = {
@@ -111,17 +97,13 @@ router.post(
     };
 
     new Promise(function (resolve, reject) {
-      connection.query(
-        "INSERT INTO BANNER SET ?",
-        banner,
-        function (err, results, fields) {
-          if (err) {
-            reject(err);
-          } else {
-            resolve();
-          }
+      connection.query("INSERT INTO BANNER SET ?", banner, function (err, results, fields) {
+        if (err) {
+          reject(err);
+        } else {
+          resolve();
         }
-      );
+      });
     })
       .then(() => {
         return res.status(200).json({});
@@ -131,9 +113,7 @@ router.post(
 
         setImg.removeImg(resultSaveImg.nameFile);
 
-        return res
-          .status(400)
-          .json({ error: true, msg: "No se puede registrar" });
+        return res.status(400).json({ error: true, msg: "No se puede registrar" });
       });
   }
 );

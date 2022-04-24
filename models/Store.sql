@@ -28,11 +28,3 @@ CREATE TABLE STORE (
 --   COMANDO 14.2 After create table STORE
 ALTER TABLE STORE
   ADD CONSTRAINT fkSellerQuery UNIQUE(queryStore, fkSeller);
-
-DROP TABLE STORE;
-
--- ALTER TABLE SIZE
---   DROP COLUMN orderBanner;
-
-ALTER TABLE SIZE
-  ADD COLUMN orderBanner int UNIQUE;

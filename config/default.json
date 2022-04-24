@@ -3,7 +3,7 @@
     "host": "localhost",
     "user": "valeadmin",
     "password": "k**LSkyX*Nyo",
-    "database": "base01"
+    "database": "base02"
   },
   "listPerPage": 10,
   "jwtSecret": "secret"

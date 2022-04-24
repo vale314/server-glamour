@@ -13,24 +13,50 @@ const connection = mysql.createPool(config.get("db"));
 const multer = require("multer");
 const upload = multer();
 
-router.get("/all", async (_, res) => {
+router.get("/all", async (req, res) => {
+  let { offset, isDeluxe } = req.query;
+
+  offset = offset == undefined ? 0 : offset;
+
+  let queryText = "";
+
+  if (isDeluxe)
+    queryText = `SELECT StoreId AS id, title AS nameStore, nameFile, lowPrice, highPrice, currencySimbol, isDeluxe, numberStar, typeStore AS type, queryStore AS query FROM STORE WHERE isDeluxe="1" LIMIT ${
+      offset * 8
+    }, ${(offset + 1) * 8 - 1}`;
+  else
+    queryText = `SELECT StoreId AS id, title AS nameStore, nameFile, lowPrice, highPrice, currencySimbol, isDeluxe, numberStar, typeStore AS type, queryStore AS query FROM STORE LIMIT ${
+      offset * 8
+    }, ${(offset + 1) * 8 - 1}`;
+
   new Promise(function (resolve, reject) {
-    connection.query(
-      `SELECT StoreId AS id, title AS nameStore, nameFile, lowPrice, highPrice, currencySimbol, isDeluxe, numberStar, typeStore AS type, queryStore AS query FROM STORE`,
-      function (err, results, fields) {
-        if (err) {
-          console.log(err);
-          reject(err);
-        } else {
-          resolve(results);
-        }
+    connection.query(queryText, function (err, results, fields) {
+      if (err) {
+        console.log(err);
+        reject(err);
+      } else {
+        resolve(results);
       }
-    );
+    });
   })
-    .then((result) => {
+    .then(async (result) => {
+      const nameHost = req.headers.host;
+      const nameProtocol = req.protocol;
+
+      let ansSearch = await Promise.all(
+        result.map((ans) => {
+          const res = {
+            ...ans,
+            srcImage: nameProtocol + "://" + nameHost + ans.nameFile,
+          };
+
+          return res;
+        })
+      );
+
       return res.json({
         error: false,
-        result: result,
+        result: ansSearch,
       });
     })
     .catch((err) => {
@@ -105,16 +131,10 @@ router.post(
     const { title, lowPrice, highPrice, queryStore } = req.body;
 
     //save store img
-    const resultSaveImg = await setImg.saveImgMulter(
-      req.file.buffer,
-      "store",
-      "store"
-    );
+    const resultSaveImg = await setImg.saveImgMulter(req.file.buffer, "store", "store");
 
     if (resultSaveImg.err) {
-      return res
-        .status(400)
-        .json({ error: true, msg: "No se puede registrar" });
+      return res.status(400).json({ error: true, msg: "No se puede registrar" });
     }
 
     const { id } = req.user;
@@ -128,17 +148,13 @@ router.post(
     };
 
     new Promise(function (resolve, reject) {
-      connection.query(
-        "INSERT INTO STORE SET ?",
-        store,
-        function (err, results, fields) {
-          if (err) {
-            reject(err);
-          } else {
-            resolve();
-          }
+      connection.query("INSERT INTO STORE SET ?", store, function (err, results, fields) {
+        if (err) {
+          reject(err);
+        } else {
+          resolve();
         }
-      );
+      });
     })
       .then(() => {
         return res.status(200).json({});
@@ -148,9 +164,7 @@ router.post(
 
         setImg.removeImg(resultSaveImg.nameFile);
 
-        return res
-          .status(400)
-          .json({ error: true, msg: "No se puede registrar" });
+        return res.status(400).json({ error: true, msg: "No se puede registrar" });
       });
   }
 );

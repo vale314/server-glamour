@@ -27,7 +27,7 @@ router.get("", async (req, res) => {
 
     const { StoreId } = resultStore;
 
-    textQuery = `WHERE fkStore="${StoreId}"`;
+    textQuery = `WHERE fkStore="${StoreId}" AND activeItem="1"`;
   } else if (query && pageCategorie) {
     let resultCategorie = await findCategorie(
       {
@@ -46,18 +46,21 @@ router.get("", async (req, res) => {
 
     const { CategorieId } = resultCategorie;
 
-    textQuery = `WHERE fkCategorie="${CategorieId}"`;
+    textQuery = `WHERE fkCategorie="${CategorieId}" AND activeItem="1"`;
+  } else if (pageCategorie) {
+    textQuery = `WHERE pageCategorie ="${pageCategorie}" AND activeItem="1"`;
   } else if (fkCategorie) {
-    textQuery = `WHERE fkCategorie="${fkCategorie}"`;
+    textQuery = `WHERE fkCategorie="${fkCategorie}" AND activeItem="1"`;
   } else if (query) {
-    textQuery = `WHERE title LIKE "%${query}%" OR brand LIKE "%${query}%"`;
+    textQuery = `WHERE (title LIKE "%${query}%" OR brand LIKE "%${query}%") AND activeItem="1"`;
+  } else {
+    textQuery = `WHERE activeItem="1"`;
   }
 
   textQuery = generateQuery.addFilters(
     { queryStyle: queryStyle ? queryStyle : "all", queryMaterial: queryMaterial ? queryMaterial : "all" },
     textQuery
   );
-  console.log(textQuery);
 
   textQuery = generateQuery.addOffset(textQuery, parseInt(offset ? offset : 0));
 

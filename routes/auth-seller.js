@@ -19,18 +19,17 @@ router.post(
     check("firstName", "Agregue un nombre válido").not().isEmpty(),
     check("lastName", "Agregue un apellido válido").not().isEmpty(),
     check("email", "Agregue un email válido").isEmail(),
+    check("phone", "Agregue un telefono válido").not().isEmpty(),
     check("pass", "Agregue una contraseña válida").isLength({ min: 3 }),
   ],
   async (req, res) => {
     const errors = validationResult(req);
 
     if (!errors.isEmpty()) {
-      return res
-        .status(400)
-        .json({ error: true, msg: "Campos Invalidos", errors: errors.array() });
+      return res.status(400).json({ error: true, msg: "Campos Invalidos", errors: errors.array() });
     }
 
-    const { firstName, lastName, email, pass } = req.body;
+    const { firstName, lastName, email, pass, phone } = req.body;
 
     const salt = await bcrypt.genSalt(10);
 
@@ -41,20 +40,17 @@ router.post(
       lastName,
       email,
       pass: secure_pass,
+      phone,
     };
 
     new Promise(function (resolve, reject) {
-      connection.query(
-        "INSERT INTO SELLERCLIENT SET ?",
-        seller,
-        function (err, results, fields) {
-          if (err) {
-            reject(err);
-          } else {
-            resolve();
-          }
+      connection.query("INSERT INTO SELLERCLIENT SET ?", seller, function (err, results, fields) {
+        if (err) {
+          reject(err);
+        } else {
+          resolve();
         }
-      );
+      });
     })
       .then(() => {
         const payload = {
@@ -83,13 +79,8 @@ router.post(
       })
       .catch((err) => {
         if (err) {
-          if (err.code == "ER_DUP_ENTRY")
-            return res
-              .status(400)
-              .json({ error: true, msg: "Email Ya Existe" });
-          return res
-            .status(400)
-            .json({ error: true, msg: "No se puede registrar" });
+          if (err.code == "ER_DUP_ENTRY") return res.status(400).json({ error: true, msg: "Email Ya Existe" });
+          return res.status(400).json({ error: true, msg: "No se puede registrar" });
         }
       });
   }
@@ -107,25 +98,19 @@ router.post(
   async (req, res) => {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-      return res
-        .status(400)
-        .json({ error: true, msg: "Campos Invalidos", errors: errors.array() });
+      return res.status(400).json({ error: true, msg: "Campos Invalidos", errors: errors.array() });
     }
 
     const { email, pass } = req.body;
 
     new Promise(function (resolve, reject) {
-      connection.query(
-        "SELECT * FROM `SELLERCLIENT` WHERE `email` = ?",
-        email,
-        function (err, results, fields) {
-          if (err) {
-            reject(err);
-          } else {
-            resolve(results);
-          }
+      connection.query("SELECT * FROM `SELLERCLIENT` WHERE `email` = ?", email, function (err, results, fields) {
+        if (err) {
+          reject(err);
+        } else {
+          resolve(results);
         }
-      );
+      });
     })
       .then(async (user) => {
         if (user.length === 0) {
@@ -133,9 +118,7 @@ router.post(
         }
         const isMatch = await bcrypt.compare(pass, user[0].pass);
         if (!isMatch) {
-          return res
-            .status(400)
-            .json({ error: true, msg: "Credenciales Incorrectas" });
+          return res.status(400).json({ error: true, msg: "Credenciales Incorrectas" });
         }
         const payload = {
           user: {

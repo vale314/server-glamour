@@ -1,12 +1,12 @@
 /*Creacion 13*/
 CREATE TABLE REVIEW (
-	ReviewId int NOT NULL AUTO_INCREMENT,    
+	  ReviewId int NOT NULL AUTO_INCREMENT,    
 
     numStars int,
     dateReview DATETIME DEFAULT NOW(),
     
     color varchar(255),
-	size varchar(255),
+	  size varchar(255),
     
     reviewText varchar(500),
     
@@ -46,5 +46,5 @@ ADD FOREIGN KEY (fkUser) REFERENCES USERCLIENT(email);
 
 
 -- COMANDO 21
-ALTER TABLE REVIEW
-  ADD FOREIGN KEY (fkProduct_Review) REFERENCES PRODUCT_REVIEW(Product_ReviewId);
+-- ALTER TABLE REVIEW
+--   ADD FOREIGN KEY (fkProduct_Review) REFERENCES PRODUCT_REVIEW(Product_ReviewId);

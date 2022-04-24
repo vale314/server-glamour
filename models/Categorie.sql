@@ -14,10 +14,10 @@ CREATE TABLE CATEGORIE (
 );
 
 ALTER TABLE CATEGORIE
-  ADD CONSTRAINT CATEGORIE UNIQUE(nameCategorie, pageCategorie);
+  ADD CONSTRAINT namePageCategorie UNIQUE(nameCategorie, pageCategorie);
   
-ALTER TABLE CATEGORIE
-  DROP CONSTRAINT nameCategorie ;
+-- ALTER TABLE CATEGORIE
+--   DROP CONSTRAINT nameCategorie ;
 
   
   

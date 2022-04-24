@@ -9,6 +9,3 @@ CREATE TABLE ADMINCLIENT (
     primary key(email)
     
 );
-
--- ALTER TABLE ADMINCLIENT
---   DROP COLUMN active;

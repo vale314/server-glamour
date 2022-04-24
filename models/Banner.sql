@@ -12,7 +12,7 @@ CREATE TABLE BANNER (
     orderBanner int,
     store boolean,
     activeItem boolean default(1),
-    primary key(AdId)
+    primary key(BannerId)
 );
 
 

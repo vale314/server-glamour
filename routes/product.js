@@ -28,6 +28,8 @@ const { findModel_Json } = require("../utils/findModel");
 const { returnBanner_Json } = require("../utils/returnBanner");
 const { findSeller_Json } = require("../utils/findSeller");
 const { findReview_Array, countReviews } = require("../utils/findReview");
+const { findBrand } = require("../utils/findBrand");
+const validStore = require("../utils/validStore");
 
 const connection = mysql.createPool(config.get("db"));
 
@@ -104,6 +106,7 @@ router.post(
     check("daysToDelivery", "Agregue un dia válido").not().isEmpty(),
     check("numStars", "Agregue un estrellas válidas").not().isEmpty(),
     check("brand", "Agregue una marca válida").not().isEmpty(),
+    check("pageCategorie", "Agregue una pageCategoria válida").not().isEmpty(),
     check("fkModel", "Agregue un modelo válido").not().isEmpty(),
     check("size_array", "Agregue un tamaño válido").not().isEmpty(),
     check("tag_array", "Agregue un tag válido").not().isEmpty(),
@@ -115,35 +118,12 @@ router.post(
     check("material", "Agregue un material imagen válido").isIn([
       "algodon",
       "polyester",
-      "algodon/polyester",
+      "algodonpolyester",
       "ecologico",
     ]),
   ],
 
   async (req, res) => {
-    const errors = validationResult(req);
-
-    let errorImg = [];
-
-    if (!Array.isArray(req.files) || req.files.length < 2) {
-      let aux = {
-        msg: "Agregue unas imagenes válidas",
-        param: "photos",
-        location: "body",
-      };
-      errorImg.push(aux);
-    }
-
-    if (!errors.isEmpty() || errorImg.length > 8) {
-      return res.status(400).json({
-        error: true,
-        msg: "Campos Invalidos",
-        errors: [...errors.array(), ...errorImg],
-      });
-    }
-
-    let connection = mysql.createPool(config.get("db"));
-
     const {
       title,
       price,
@@ -151,6 +131,7 @@ router.post(
       daysToDelivery,
       numStars,
       brand,
+      pageCategorie,
       fkModel,
       fkCategorie,
       size_array,
@@ -160,9 +141,35 @@ router.post(
       material,
     } = req.body;
 
+    var connection = mysql.createPool(config.get("db"));
+
+    const errors = validationResult(req);
+
+    let errorImg = [];
+
+    if (!Array.isArray(req.files) || req.files.length < 2 || req.files[0].buffer == undefined) {
+      let aux = {
+        msg: "Agregue unas imagenes válidas",
+        param: "photos",
+        location: "body",
+      };
+      errorImg.push(aux);
+    }
+
+    if (!errors.isEmpty() || errorImg.length > 0) {
+      return res.status(400).json({
+        error: true,
+        msg: "Campos Invalidos",
+        errors: [...errors.array(), ...errorImg],
+      });
+    }
+    const { id } = req.user;
+
     const resuldesac = await startTransction(connection);
 
-    if (resuldesac.err) return res.status(400).json({ error: true, msg: "No se puede registrar" });
+    const resultValidStore = await validStore({ StoreId: fkStore, fkSeller: id }, connection);
+
+    if (resuldesac.err || !resultValidStore) return res.status(400).json({ error: true, msg: "No se puede registrar" });
 
     const resultSaveImg = await setImg.saveImgMulter(req.files[0].buffer, "product", "product");
 
@@ -171,7 +178,6 @@ router.post(
     }
 
     //preparar objeto a guardar
-    const { id } = req.user;
     const product = {
       title,
       price,
@@ -180,6 +186,7 @@ router.post(
       numStars,
       brand,
       fkModel,
+      pageCategorie,
       fkCategorie,
       fkSeller: id,
       fkStore,
@@ -218,6 +225,7 @@ router.post(
       //Catch error saveProduct
       .catch(async (err) => {
         rollbackTransction(connection);
+        endTransction(connection);
 
         setImg.removeImg(resultSaveImg.nameFile);
 

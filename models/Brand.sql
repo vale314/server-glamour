@@ -1,4 +1,4 @@
-/*Creacion 18*/
+/*Creacion 14.3*/
 
 CREATE TABLE BRAND (
     title varchar(255),
