@@ -6,9 +6,8 @@ const setImg = require("../utils/setImg");
 const multer = require("multer");
 const upload = multer();
 
-const { spawn } = require("child_process");
-
-const tf = require("@tensorflow/tfjs");
+var FormData = require("form-data");
+var http = require("http");
 
 router.post("", upload.single("photo"), async (req, res) => {
   let errorImg = [];
@@ -36,19 +35,12 @@ router.post("", upload.single("photo"), async (req, res) => {
     return res.status(400).json({ error: true, msg: "No se puede registrar" });
   }
 
-  const processd = spawn("python3", ["./ia/index.py", "file"]);
+  const nameHost = req.headers.host;
+  const nameProtocol = req.protocol;
 
-  let data = "";
-
-  processd.stdout.on("data", function (dataAux) {
-    data += dataAux.toString();
-    // res.send(data.toString());
-  });
-
-  processd.stdout.on("close", function (code) {
-    console.log(data);
-    // res.send(data.toString());
-    return res.status(200).json({});
+  res.status(200).json({
+    errors: false,
+    results: nameProtocol + "://" + nameHost + resultSaveImg.nameFile,
   });
 });
 
