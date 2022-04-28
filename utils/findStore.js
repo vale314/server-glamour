@@ -1,7 +1,7 @@
 function query({ StoreId = "", queryStore = "" }, connection) {
   return new Promise(function (resolve, reject) {
     connection.query(
-      `SELECT * FROM STORE WHERE StoreId="${StoreId}" or queryStore="${queryStore}" LIMIT 1`,
+      `SELECT * FROM STORE WHERE StoreId="${StoreId}" OR queryStore LIKE "%${queryStore}%" OR title LIKE "%${queryStore}%" LIMIT 1`,
       function (err, results, fields) {
         if (err) {
           console.log(err);
