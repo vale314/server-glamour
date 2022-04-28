@@ -6,8 +6,7 @@ const setImg = require("../utils/setImg");
 const multer = require("multer");
 const upload = multer();
 
-var FormData = require("form-data");
-var http = require("http");
+const sharp = require("sharp");
 
 router.post("", upload.single("photo"), async (req, res) => {
   let errorImg = [];
@@ -38,10 +37,27 @@ router.post("", upload.single("photo"), async (req, res) => {
   const nameHost = req.headers.host;
   const nameProtocol = req.protocol;
 
-  res.status(200).json({
-    errors: false,
-    results: nameProtocol + "://" + nameHost + resultSaveImg.nameFile,
-  });
+  sharp("." + resultSaveImg.nameFile)
+    .rotate()
+    .resize(28, 28)
+    .jpeg({ mozjpeg: true })
+    .toBuffer()
+    .then(async (data) => {
+      const resultSaveImgResize = await setImg.saveImgMulter(data, "ia", "ia-compress");
+
+      res.status(200).json({
+        errors: false,
+        results: [
+          nameProtocol + "://" + nameHost + resultSaveImg.nameFile,
+          nameProtocol + "://" + nameHost + resultSaveImgResize.nameFile,
+        ],
+      });
+    })
+    .catch((err) => {
+      console.log(err);
+
+      return res.status(400).json({ error: true, msg: "No se puede registrar" });
+    });
 });
 
 module.exports = router;
