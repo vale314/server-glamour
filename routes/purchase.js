@@ -12,6 +12,10 @@ const { returnIdSize } = require("../utils/findSizes");
 
 const connection = mysql.createPool(config.get("db"));
 
+function isEmpty(obj) {
+  return Object.keys(obj).length === 0;
+}
+
 router.post(
   "",
   authClient,
@@ -22,9 +26,7 @@ router.post(
     const errors = validationResult(req);
 
     if (!errors.isEmpty()) {
-      return res
-        .status(400)
-        .json({ error: true, msg: "Campos Invalidos", errors: errors.array() });
+      return res.status(400).json({ error: true, msg: "Campos Invalidos", errors: errors.array() });
     }
 
     const { id } = req.user;
@@ -33,17 +35,14 @@ router.post(
     const resultProduct = await findProduct(fkProduct, connection);
     const resultSizeId = await returnIdSize(nameSize, connection);
 
-    if (
-      resultProduct.err ||
-      resultSizeId.err ||
-      resultProduct.results < 1 ||
-      resultSizeId.results < 1
-    )
-      return res
-        .status(400)
-        .json({ error: true, msg: "No se puede registrar la compra" });
+    if (resultProduct.err || resultSizeId.err || resultProduct.results < 1 || resultSizeId.results < 1)
+      return res.status(400).json({ error: true, msg: "No se puede registrar la compra" });
+
+    if (isEmpty(resultProduct.results))
+      return res.status(400).json({ error: true, msg: "No se puede registrar la compra" });
 
     const { ProductId, fkSeller, price } = resultProduct.results;
+
     const { SizeId } = resultSizeId.results;
 
     const purchase = {
@@ -57,26 +56,20 @@ router.post(
     };
 
     new Promise(function (resolve, reject) {
-      connection.query(
-        "INSERT INTO PURCHASE SET ?",
-        purchase,
-        function (err, results, fields) {
-          if (err) {
-            reject(err);
-          } else {
-            resolve();
-          }
+      connection.query("INSERT INTO PURCHASE SET ?", purchase, function (err, results, fields) {
+        if (err) {
+          reject(err);
+        } else {
+          resolve();
         }
-      );
+      });
     })
       .then(() => {
         return res.status(200).json({});
       })
       .catch((err) => {
         console.log(err);
-        return res
-          .status(400)
-          .json({ error: true, msg: "No se puede registrar la compra" });
+        return res.status(400).json({ error: true, msg: "No se puede registrar la compra" });
       });
   }
 );

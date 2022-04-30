@@ -169,8 +169,8 @@ router.post(
 
     const resultValidStore = await validStore({ StoreId: fkStore, fkSeller: id }, connection);
 
-    if (resuldesac.err || !resultValidStore) return res.status(400).json({ error: true, msg: "No se puede registrar" });
-
+    if (resuldesac.err || !resultValidStore)
+      return res.status(400).json({ error: true, msg: "No se puede registrar tienda no valida" });
     const resultSaveImg = await setImg.saveImgMulter(req.files[0].buffer, "product", "product");
 
     if (resultSaveImg.err) {

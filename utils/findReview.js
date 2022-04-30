@@ -51,14 +51,13 @@ async function findReview_Array(productId, connection, req, offset = 0) {
   const resultFindReview = await findReview(productId, connection, offset);
 
   const { results } = resultFindReview;
-  const ans = [];
+  var ans = [];
 
   let ansReview = [];
 
   ansReview = await Promise.all(
     results.map(async (review) => {
       const resultFindReview_Img = await findReview_Img(review.ReviewId, connection);
-
       resultFindReview_Img.results.map((reviewImg) => {
         ans.push(nameProtocol + "://" + nameHost + reviewImg.nameFile);
       });
@@ -68,6 +67,7 @@ async function findReview_Array(productId, connection, req, offset = 0) {
         imgArray: [...ans],
       };
 
+      ans = [];
       return res;
     })
   );
